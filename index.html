@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <title>SnapSave — Unduh Video Sosial Media HD</title>
+  <title>Media Teknologi — Unduh Video Sosial Media HD</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,31 @@
       overflow-x: hidden;
     }
 
+    /* Video Background Fullscreen */
+    #bgVideo {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Lapisan gelap halus agar teks & tombol tetap kontras dan tajam */
+    .video-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(9, 9, 11, 0.72) 0%,
+        rgba(9, 9, 11, 0.52) 45%,
+        rgba(9, 9, 11, 0.82) 100%
+      );
+    }
+
     /* Efek cahaya latar belakang halus */
     .ambient-glow {
       position: fixed;
@@ -28,9 +53,9 @@
       height: 420px;
       border-radius: 50%;
       filter: blur(130px);
-      opacity: 0.22;
+      opacity: 0.2;
       pointer-events: none;
-      z-index: 0;
+      z-index: 1;
       animation: floatGlow 12s ease-in-out infinite alternate;
     }
 
@@ -41,11 +66,11 @@
 
     /* Glassmorphism Card */
     .glass-card {
-      background: rgba(24, 24, 27, 0.72);
+      background: rgba(18, 18, 24, 0.72);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
     }
 
     /* Animasi kemunculan hasil video */
@@ -79,26 +104,38 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between relative selection:bg-indigo-500 selection:text-white">
 
+  <!-- Background Video Utama -->
+  <video
+    id="bgVideo"
+    src="video_1.mp4"
+    autoplay
+    loop
+    muted
+    playsinline
+    preload="auto"
+  ></video>
+  <div class="video-overlay"></div>
+
   <!-- Cahaya Latar Dekoratif -->
-  <div class="ambient-glow bg-indigo-600 -top-24 -left-24"></div>
-  <div class="ambient-glow bg-fuchsia-600 bottom-10 -right-24" style="animation-delay: -5s;"></div>
+  <div class="ambient-glow bg-cyan-500 -top-24 -left-24"></div>
+  <div class="ambient-glow bg-indigo-600 bottom-10 -right-24" style="animation-delay: -5s;"></div>
 
   <!-- Navbar -->
   <header class="relative z-10 w-full max-w-3xl mx-auto px-5 pt-6 pb-2 flex items-center justify-between">
     <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
         </svg>
       </div>
-      <span class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-zinc-400">
-        SnapSave
+      <span class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-100 to-zinc-300">
+        Media Teknologi
       </span>
     </div>
 
-    <!-- Tombol Pengaturan API (Opsional) -->
-    <button id="openSettingsBtn" type="button" title="Pengaturan Server Ekstraktor"
-      class="p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition-all active:scale-95">
+    <!-- Tombol Pengaturan API & Background (Opsional) -->
+    <button id="openSettingsBtn" type="button" title="Pengaturan Server & Background"
+      class="p-2.5 rounded-xl bg-zinc-900/75 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white hover:border-white/25 transition-all active:scale-95">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -111,27 +148,27 @@
     
     <!-- Judul Hero -->
     <div class="text-center mb-8">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs font-medium text-zinc-400 mb-4">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-zinc-900/80 backdrop-blur-md border border-white/10 text-xs font-medium text-zinc-200 mb-4 shadow-sm">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        Mendukung TikTok, Instagram & Facebook
+        Media Teknologi &bull; TikTok, Instagram & Facebook
       </div>
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3 leading-tight">
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3 leading-tight drop-shadow">
         Unduh Video Sosial Media <br class="hidden sm:inline" />
-        <span class="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-indigo-300 to-purple-300">
           Tanpa Watermark & Cepat
         </span>
       </h1>
-      <p class="text-sm sm:text-base text-zinc-400 max-w-md mx-auto">
+      <p class="text-sm sm:text-base text-zinc-200/90 max-w-md mx-auto drop-shadow-sm">
         Tempel tautan video di bawah ini untuk memutar pratinjau langsung dan menyimpannya ke perangkat Anda dalam kualitas HD.
       </p>
     </div>
 
     <!-- Kotak Input Link -->
-    <div class="w-full glass-card rounded-2xl p-3 sm:p-4 transition-all duration-300 focus-within:border-indigo-500/50 focus-within:shadow-indigo-500/10">
+    <div class="w-full glass-card rounded-2xl p-3 sm:p-4 transition-all duration-300 focus-within:border-cyan-400/50 focus-within:shadow-cyan-500/15">
       <div class="flex flex-col sm:flex-row gap-2.5">
         <div class="relative flex-1 flex items-center">
           <!-- Ikon Platform Otomatis -->
-          <div id="platformIndicator" class="pl-3.5 pr-2 text-zinc-500 flex items-center">
+          <div id="platformIndicator" class="pl-3.5 pr-2 text-zinc-400 flex items-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
             </svg>
@@ -143,14 +180,14 @@
             autocomplete="off"
             spellcheck="false"
             placeholder="Tempel link TikTok, Instagram, atau Facebook..."
-            class="w-full bg-transparent text-white placeholder-zinc-500 text-sm sm:text-base py-3 pr-20 focus:outline-none"
+            class="w-full bg-transparent text-white placeholder-zinc-400 text-sm sm:text-base py-3 pr-20 focus:outline-none"
           />
 
           <!-- Tombol Tempel / Hapus Cepat -->
           <button
             id="pasteClearBtn"
             type="button"
-            class="absolute right-2 px-3 py-1.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 transition-all active:scale-95"
+            class="absolute right-2 px-3 py-1.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 transition-all active:scale-95"
           >
             Tempel
           </button>
@@ -159,7 +196,7 @@
         <button
           id="fetchBtn"
           type="button"
-          class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+          class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 via-indigo-600 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/30 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 shrink-0 cursor-pointer"
         >
           <span id="fetchBtnText">Proses Video</span>
           <svg id="fetchBtnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -174,10 +211,10 @@
     </div>
 
     <!-- Badge Platform Didukung -->
-    <div class="flex items-center justify-center gap-4 mt-5 text-xs text-zinc-500">
+    <div class="flex items-center justify-center gap-4 mt-5 text-xs text-zinc-300/90 font-medium">
       <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>TikTok HD</span>
-      <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-pink-500"></span>Instagram Reels</span>
-      <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Facebook Video</span>
+      <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span>Instagram Reels</span>
+      <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>Facebook Video</span>
     </div>
 
     <!-- Area Hasil Video (Tersembunyi Awalnya) -->
@@ -200,10 +237,10 @@
           <div class="flex items-start justify-between gap-3 mb-4">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 mb-1">
-                <span id="resultPlatformBadge" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                <span id="resultPlatformBadge" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                   TIKTOK
                 </span>
-                <span id="resultAuthor" class="text-xs font-medium text-zinc-400 truncate">@creator</span>
+                <span id="resultAuthor" class="text-xs font-medium text-zinc-300 truncate">@creator</span>
               </div>
               <h2 id="resultTitle" class="text-sm sm:text-base font-semibold text-zinc-100 line-clamp-2">
                 Judul video akan tampil di sini
@@ -216,7 +253,7 @@
             <button
               id="downloadVideoBtn"
               type="button"
-              class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+              class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
@@ -227,9 +264,9 @@
             <button
               id="downloadAudioBtn"
               type="button"
-              class="w-full py-3.5 px-5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-sm border border-zinc-700/80 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+              class="w-full py-3.5 px-5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-100 font-semibold text-sm border border-white/10 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
             >
-              <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
               </svg>
               <span id="downloadAudioText">Unduh Audio (MP3)</span>
@@ -242,8 +279,8 @@
   </main>
 
   <!-- Footer -->
-  <footer class="relative z-10 w-full max-w-3xl mx-auto px-5 py-6 text-center text-xs text-zinc-600">
-    SnapSave Downloader &bull; Gunakan secara bijak dan hormati hak cipta pembuat konten.
+  <footer class="relative z-10 w-full max-w-3xl mx-auto px-5 py-6 text-center text-xs text-zinc-400/80">
+    Media Teknologi &bull; Gunakan secara bijak dan hormati hak cipta pembuat konten.
   </footer>
 
   <!-- Toast Notifikasi -->
@@ -251,29 +288,39 @@
     Pesan notifikasi
   </div>
 
-  <!-- Modal Pengaturan API (Untuk Kustomisasi Endpoint IG/FB jika diperlukan) -->
+  <!-- Modal Pengaturan API & Background -->
   <div id="settingsModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-2xl p-6">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-white">Pengaturan API Ekstraktor</h3>
+        <h3 class="text-base font-bold text-white">Pengaturan Media Teknologi</h3>
         <button id="closeSettingsBtn" class="text-zinc-400 hover:text-white p-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-      <p class="text-xs text-zinc-400 mb-4 leading-relaxed">
+
+      <p class="text-xs text-zinc-300 mb-3 leading-relaxed">
         TikTok berjalan otomatis tanpa konfigurasi. Untuk Instagram & Facebook, Anda bisa menggunakan endpoint Cobalt/API kustom jika server publik sedang sibuk.
       </p>
-      <label class="block text-xs font-semibold text-zinc-300 mb-1.5">URL API Kustom (Opsional)</label>
+      <label class="block text-xs font-semibold text-zinc-200 mb-1.5">URL API Kustom (Opsional)</label>
       <input
         id="customApiInput"
         type="url"
         placeholder="https://api-anda.workers.dev/"
-        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 mb-4"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-cyan-400 mb-4"
       />
+
+      <label class="block text-xs font-semibold text-zinc-200 mb-1.5">Uji Background Video dari Perangkat</label>
+      <input
+        id="bgVideoPicker"
+        type="file"
+        accept="video/*"
+        class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-cyan-300 hover:file:bg-zinc-700 mb-5"
+      />
+
       <div class="flex justify-end gap-2">
-        <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all">
+        <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-bold transition-all">
           Simpan Pengaturan
         </button>
       </div>
@@ -282,6 +329,8 @@
 
   <script>
     (function () {
+      const bgVideo = document.getElementById('bgVideo');
+      const bgVideoPicker = document.getElementById('bgVideoPicker');
       const urlInput = document.getElementById('urlInput');
       const pasteClearBtn = document.getElementById('pasteClearBtn');
       const fetchBtn = document.getElementById('fetchBtn');
@@ -309,11 +358,31 @@
 
       let currentVideoUrl = '';
       let currentAudioUrl = '';
-      let currentFilename = 'video-snapsave.mp4';
+      let currentFilename = 'MediaTeknologi-video.mp4';
       let toastTimer = null;
 
+      // Pastikan background video otomatis diputar di browser HP
+      if (bgVideo) {
+        bgVideo.muted = true;
+        bgVideo.play().catch(() => {
+          document.addEventListener('touchstart', () => bgVideo.play(), { once: true });
+        });
+      }
+
+      // Preview cepat jika pengguna memilih file video lokal dari pengaturan
+      if (bgVideoPicker) {
+        bgVideoPicker.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file && bgVideo) {
+            bgVideo.src = URL.createObjectURL(file);
+            bgVideo.play();
+            showToast('Background video diperbarui.');
+          }
+        });
+      }
+
       // Muat custom API jika tersimpan
-      customApiInput.value = localStorage.getItem('snapsave_custom_api') || '';
+      customApiInput.value = localStorage.getItem('mediateknologi_custom_api') || '';
 
       function showToast(message, isError = false) {
         clearTimeout(toastTimer);
@@ -437,7 +506,7 @@
 
       // Ekstraktor Universal (Instagram, Facebook, dll.)
       async function extractUniversal(url, platformName) {
-        const customApi = localStorage.getItem('snapsave_custom_api');
+        const customApi = localStorage.getItem('mediateknologi_custom_api');
         const endpoints = customApi
           ? [customApi]
           : [
@@ -531,7 +600,7 @@
 
           currentVideoUrl = result.videoUrl;
           currentAudioUrl = result.audioUrl;
-          currentFilename = `SnapSave-${result.platform}-${Date.now()}.mp4`;
+          currentFilename = `MediaTeknologi-${result.platform}-${Date.now()}.mp4`;
 
           // Tampilkan ke pemutar video di dalam website
           videoPlayer.poster = result.poster || '';
@@ -636,10 +705,10 @@
       saveSettingsBtn.addEventListener('click', () => {
         const val = customApiInput.value.trim();
         if (val) {
-          localStorage.setItem('snapsave_custom_api', val);
+          localStorage.setItem('mediateknologi_custom_api', val);
           showToast('URL API kustom disimpan.');
         } else {
-          localStorage.removeItem('snapsave_custom_api');
+          localStorage.removeItem('mediateknologi_custom_api');
           showToast('Menggunakan server default.');
         }
         settingsModal.classList.add('hidden');
