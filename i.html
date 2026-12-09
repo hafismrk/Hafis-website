@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <title>SnapSave — Unduh Video Sosial Media HD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    /* Efek cahaya latar belakang halus */
+    .ambient-glow {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      filter: blur(130px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatGlow 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -25px) scale(1.1); }
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: rgba(24, 24, 27, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Animasi kemunculan hasil video */
+    .reveal-card {
+      animation: slideUpFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-indigo-500 selection:text-white">
+
+  <!-- Cahaya Latar Dekoratif -->
+  <div class="ambient-glow bg-indigo-600 -top-24 -left-24"></div>
+  <div class="ambient-glow bg-fuchsia-600 bottom-10 -right-24" style="animation-delay: -5s;"></div>
+
+  <!-- Navbar -->
+  <header class="relative z-10 w-full max-w-3xl mx-auto px-5 pt-6 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+        </svg>
+      </div>
+      <span class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-zinc-400">
+        SnapSave
+      </span>
+    </div>
+
+    <!-- Tombol Pengaturan API (Opsional) -->
+    <button id="openSettingsBtn" type="button" title="Pengaturan Server Ekstraktor"
+      class="p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition-all active:scale-95">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="relative z-10 w-full max-w-2xl mx-auto px-4 py-8 flex-1 flex flex-col items-center justify-center">
+    
+    <!-- Judul Hero -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs font-medium text-zinc-400 mb-4">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        Mendukung TikTok, Instagram & Facebook
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3 leading-tight">
+        Unduh Video Sosial Media <br class="hidden sm:inline" />
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
+          Tanpa Watermark & Cepat
+        </span>
+      </h1>
+      <p class="text-sm sm:text-base text-zinc-400 max-w-md mx-auto">
+        Tempel tautan video di bawah ini untuk memutar pratinjau langsung dan menyimpannya ke perangkat Anda dalam kualitas HD.
+      </p>
+    </div>
+
+    <!-- Kotak Input Link -->
+    <div class="w-full glass-card rounded-2xl p-3 sm:p-4 transition-all duration-300 focus-within:border-indigo-500/50 focus-within:shadow-indigo-500/10">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1 flex items-center">
+          <!-- Ikon Platform Otomatis -->
+          <div id="platformIndicator" class="pl-3.5 pr-2 text-zinc-500 flex items-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+          </div>
+
+          <input
+            id="urlInput"
+            type="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Tempel link TikTok, Instagram, atau Facebook..."
+            class="w-full bg-transparent text-white placeholder-zinc-500 text-sm sm:text-base py-3 pr-20 focus:outline-none"
+          />
+
+          <!-- Tombol Tempel / Hapus Cepat -->
+          <button
+            id="pasteClearBtn"
+            type="button"
+            class="absolute right-2 px-3 py-1.5 rounded-lg bg-zinc-800/90 hover:bg-zinc-700 text-xs font-semibold text-zinc-300 transition-all active:scale-95"
+          >
+            Tempel
+          </button>
+        </div>
+
+        <button
+          id="fetchBtn"
+          type="button"
+          class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition-all duration-200 active:scale-[0.98] flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+        >
+          <span id="fetchBtnText">Proses Video</span>
+          <svg id="fetchBtnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+          <svg id="fetchSpinner" class="w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Badge Platform Didukung -->
+    <div class="flex items-center justify-center gap-4 mt-5 text-xs text-zinc-500">
+      <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>TikTok HD</span>
+      <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-pink-500"></span>Instagram Reels</span>
+      <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Facebook Video</span>
+    </div>
+
+    <!-- Area Hasil Video (Tersembunyi Awalnya) -->
+    <div id="resultContainer" class="w-full mt-8 hidden">
+      <div class="glass-card rounded-3xl overflow-hidden reveal-card">
+        
+        <!-- Pemutar Video Langsung di Dalam Website -->
+        <div class="relative bg-black flex items-center justify-center max-h-[460px] overflow-hidden">
+          <video
+            id="videoPlayer"
+            controls
+            playsinline
+            preload="metadata"
+            class="w-full max-h-[460px] object-contain bg-black"
+          ></video>
+        </div>
+
+        <!-- Informasi & Tombol Unduh -->
+        <div class="p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span id="resultPlatformBadge" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                  TIKTOK
+                </span>
+                <span id="resultAuthor" class="text-xs font-medium text-zinc-400 truncate">@creator</span>
+              </div>
+              <h2 id="resultTitle" class="text-sm sm:text-base font-semibold text-zinc-100 line-clamp-2">
+                Judul video akan tampil di sini
+              </h2>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Unduh -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              id="downloadVideoBtn"
+              type="button"
+              class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              <span id="downloadVideoText">Unduh Video (MP4)</span>
+            </button>
+
+            <button
+              id="downloadAudioBtn"
+              type="button"
+              class="w-full py-3.5 px-5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-sm border border-zinc-700/80 transition-all active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+              </svg>
+              <span id="downloadAudioText">Unduh Audio (MP3)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 w-full max-w-3xl mx-auto px-5 py-6 text-center text-xs text-zinc-600">
+    SnapSave Downloader &bull; Gunakan secara bijak dan hormati hak cipta pembuat konten.
+  </footer>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-zinc-100 text-xs sm:text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+    Pesan notifikasi
+  </div>
+
+  <!-- Modal Pengaturan API (Untuk Kustomisasi Endpoint IG/FB jika diperlukan) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Pengaturan API Ekstraktor</h3>
+        <button id="closeSettingsBtn" class="text-zinc-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-zinc-400 mb-4 leading-relaxed">
+        TikTok berjalan otomatis tanpa konfigurasi. Untuk Instagram & Facebook, Anda bisa menggunakan endpoint Cobalt/API kustom jika server publik sedang sibuk.
+      </p>
+      <label class="block text-xs font-semibold text-zinc-300 mb-1.5">URL API Kustom (Opsional)</label>
+      <input
+        id="customApiInput"
+        type="url"
+        placeholder="https://api-anda.workers.dev/"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-indigo-500 mb-4"
+      />
+      <div class="flex justify-end gap-2">
+        <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all">
+          Simpan Pengaturan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const urlInput = document.getElementById('urlInput');
+      const pasteClearBtn = document.getElementById('pasteClearBtn');
+      const fetchBtn = document.getElementById('fetchBtn');
+      const fetchBtnText = document.getElementById('fetchBtnText');
+      const fetchBtnIcon = document.getElementById('fetchBtnIcon');
+      const fetchSpinner = document.getElementById('fetchSpinner');
+      const platformIndicator = document.getElementById('platformIndicator');
+
+      const resultContainer = document.getElementById('resultContainer');
+      const videoPlayer = document.getElementById('videoPlayer');
+      const resultPlatformBadge = document.getElementById('resultPlatformBadge');
+      const resultAuthor = document.getElementById('resultAuthor');
+      const resultTitle = document.getElementById('resultTitle');
+      const downloadVideoBtn = document.getElementById('downloadVideoBtn');
+      const downloadVideoText = document.getElementById('downloadVideoText');
+      const downloadAudioBtn = document.getElementById('downloadAudioBtn');
+      const downloadAudioText = document.getElementById('downloadAudioText');
+
+      const toast = document.getElementById('toast');
+      const settingsModal = document.getElementById('settingsModal');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+      const customApiInput = document.getElementById('customApiInput');
+
+      let currentVideoUrl = '';
+      let currentAudioUrl = '';
+      let currentFilename = 'video-snapsave.mp4';
+      let toastTimer = null;
+
+      // Muat custom API jika tersimpan
+      customApiInput.value = localStorage.getItem('snapsave_custom_api') || '';
+
+      function showToast(message, isError = false) {
+        clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.className = `fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-2xl transition-all duration-300 ${
+          isError
+            ? 'bg-red-950/95 border-red-700 text-red-200'
+            : 'bg-zinc-900/95 border-zinc-700 text-zinc-100'
+        }`;
+        requestAnimationFrame(() => {
+          toast.style.opacity = '1';
+          toast.style.transform = 'translate(-50%, 0)';
+        });
+        toastTimer = setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translate(-50%, 12px)';
+        }, 3200);
+      }
+
+      // Deteksi Platform dari URL
+      function detectPlatform(url) {
+        const lower = url.toLowerCase();
+        if (lower.includes('tiktok.com')) return 'tiktok';
+        if (lower.includes('instagram.com')) return 'instagram';
+        if (lower.includes('facebook.com') || lower.includes('fb.watch') || lower.includes('fb.com')) return 'facebook';
+        return 'unknown';
+      }
+
+      function updateInputState() {
+        const val = urlInput.value.trim();
+        pasteClearBtn.textContent = val.length > 0 ? 'Hapus' : 'Tempel';
+
+        const platform = detectPlatform(val);
+        if (platform === 'tiktok') {
+          platformIndicator.innerHTML = '<span class="text-xs font-extrabold text-cyan-400">TT</span>';
+        } else if (platform === 'instagram') {
+          platformIndicator.innerHTML = '<span class="text-xs font-extrabold text-pink-400">IG</span>';
+        } else if (platform === 'facebook') {
+          platformIndicator.innerHTML = '<span class="text-xs font-extrabold text-blue-400">FB</span>';
+        } else {
+          platformIndicator.innerHTML = `
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>`;
+        }
+      }
+
+      urlInput.addEventListener('input', updateInputState);
+
+      // Otomatis proses saat pengguna menempel link (Ctrl+V / Paste)
+      urlInput.addEventListener('paste', () => {
+        setTimeout(() => {
+          updateInputState();
+          if (urlInput.value.trim()) {
+            handleProcessVideo();
+          }
+        }, 80);
+      });
+
+      // Tombol Tempel / Hapus
+      pasteClearBtn.addEventListener('click', async () => {
+        if (urlInput.value.trim().length > 0) {
+          urlInput.value = '';
+          updateInputState();
+          resultContainer.classList.add('hidden');
+          videoPlayer.pause();
+          videoPlayer.removeAttribute('src');
+          urlInput.focus();
+          return;
+        }
+
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            urlInput.value = text.trim();
+            updateInputState();
+            handleProcessVideo();
+          } else {
+            showToast('Clipboard kosong. Salin link video terlebih dahulu.', true);
+          }
+        } catch (err) {
+          showToast('Tekan & tahan kolom input lalu pilih "Tempel".');
+          urlInput.focus();
+        }
+      });
+
+      function setLoading(isLoading) {
+        fetchBtn.disabled = isLoading;
+        if (isLoading) {
+          fetchBtnText.textContent = 'Memproses...';
+          fetchBtnIcon.classList.add('hidden');
+          fetchSpinner.classList.remove('hidden');
+        } else {
+          fetchBtnText.textContent = 'Proses Video';
+          fetchBtnIcon.classList.remove('hidden');
+          fetchSpinner.classList.add('hidden');
+        }
+      }
+
+      // Ekstraktor TikTok (CORS-Friendly Public API)
+      async function extractTikTok(url) {
+        const apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`;
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error('Gagal terhubung ke server TikTok.');
+        const json = await response.json();
+
+        if (json.code !== 0 || !json.data) {
+          throw new Error(json.msg || 'Video TikTok tidak ditemukan atau bersifat privat.');
+        }
+
+        const data = json.data;
+        return {
+          platform: 'TikTok',
+          videoUrl: data.hdplay || data.play,
+          audioUrl: data.music || '',
+          poster: data.cover || '',
+          title: data.title || 'Video TikTok Tanpa Watermark',
+          author: data.author?.unique_id ? `@${data.author.unique_id}` : 'TikTok Creator'
+        };
+      }
+
+      // Ekstraktor Universal (Instagram, Facebook, dll.)
+      async function extractUniversal(url, platformName) {
+        const customApi = localStorage.getItem('snapsave_custom_api');
+        const endpoints = customApi
+          ? [customApi]
+          : [
+              'https://cobalt-api.kwiatekmiki.com/',
+              'https://api.cobalt.tools/'
+            ];
+
+        let lastError = null;
+
+        for (const endpoint of endpoints) {
+          try {
+            const response = await fetch(endpoint, {
+              method: 'POST',
+              headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                url: url,
+                videoQuality: '1080'
+              })
+            });
+
+            if (!response.ok) continue;
+            const data = await response.json();
+
+            if (data.url) {
+              return {
+                platform: platformName,
+                videoUrl: data.url,
+                audioUrl: '',
+                poster: '',
+                title: data.filename || `Video ${platformName} HD`,
+                author: `${platformName} Media`
+              };
+            } else if (data.picker && data.picker.length > 0) {
+              const videoItem = data.picker.find(item => item.type === 'video') || data.picker[0];
+              return {
+                platform: platformName,
+                videoUrl: videoItem.url,
+                audioUrl: '',
+                poster: videoItem.thumb || '',
+                title: `Koleksi ${platformName}`,
+                author: `${platformName} Media`
+              };
+            }
+          } catch (e) {
+            lastError = e;
+          }
+        }
+
+        throw new Error(
+          `Server publik ${platformName} sedang sibuk atau video bersifat privat. Coba masukkan URL API kustom di ikon Pengaturan (⚙️).`
+        );
+      }
+
+      async function handleProcessVideo() {
+        const rawUrl = urlInput.value.trim();
+        if (!rawUrl) {
+          showToast('Masukkan tautan video terlebih dahulu.', true);
+          urlInput.focus();
+          return;
+        }
+
+        let validUrl;
+        try {
+          validUrl = new URL(rawUrl).href;
+        } catch {
+          showToast('Format tautan tidak valid. Pastikan diawali https://', true);
+          return;
+        }
+
+        const platform = detectPlatform(validUrl);
+        if (platform === 'unknown') {
+          showToast('Gunakan link dari TikTok, Instagram, atau Facebook.', true);
+          return;
+        }
+
+        setLoading(true);
+        resultContainer.classList.add('hidden');
+
+        try {
+          let result;
+          if (platform === 'tiktok') {
+            result = await extractTikTok(validUrl);
+          } else if (platform === 'instagram') {
+            result = await extractUniversal(validUrl, 'Instagram');
+          } else if (platform === 'facebook') {
+            result = await extractUniversal(validUrl, 'Facebook');
+          }
+
+          currentVideoUrl = result.videoUrl;
+          currentAudioUrl = result.audioUrl;
+          currentFilename = `SnapSave-${result.platform}-${Date.now()}.mp4`;
+
+          // Tampilkan ke pemutar video di dalam website
+          videoPlayer.poster = result.poster || '';
+          videoPlayer.src = currentVideoUrl;
+          videoPlayer.load();
+
+          resultPlatformBadge.textContent = result.platform;
+          resultAuthor.textContent = result.author;
+          resultTitle.textContent = result.title;
+
+          // Sembunyikan tombol audio jika tidak tersedia
+          if (currentAudioUrl) {
+            downloadAudioBtn.classList.remove('hidden');
+          } else {
+            downloadAudioBtn.classList.add('hidden');
+          }
+
+          resultContainer.classList.remove('hidden');
+          resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          showToast('Video berhasil dimuat!');
+        } catch (error) {
+          showToast(error.message || 'Terjadi kesalahan saat mengambil video.', true);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      fetchBtn.addEventListener('click', handleProcessVideo);
+      urlInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleProcessVideo();
+      });
+
+      // Fungsi Unduh Langsung ke Perangkat (Blob Download dengan Fallback)
+      async function triggerDirectDownload(fileUrl, filename, buttonEl, labelEl, defaultText) {
+        if (!fileUrl) return;
+        buttonEl.disabled = true;
+        labelEl.textContent = 'Mengunduh...';
+
+        try {
+          const response = await fetch(fileUrl);
+          if (!response.ok) throw new Error('Direct blob blocked');
+          const blob = await response.blob();
+          const blobUrl = URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+          showToast('Unduhan dimulai!');
+        } catch (err) {
+          // Fallback jika CDN video memblokir fetch XHR langsung
+          const a = document.createElement('a');
+          a.href = fileUrl;
+          a.download = filename;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Membuka file video untuk disimpan...');
+        } finally {
+          buttonEl.disabled = false;
+          labelEl.textContent = defaultText;
+        }
+      }
+
+      downloadVideoBtn.addEventListener('click', () => {
+        triggerDirectDownload(
+          currentVideoUrl,
+          currentFilename,
+          downloadVideoBtn,
+          downloadVideoText,
+          'Unduh Video (MP4)'
+        );
+      });
+
+      downloadAudioBtn.addEventListener('click', () => {
+        triggerDirectDownload(
+          currentAudioUrl,
+          currentFilename.replace('.mp4', '.mp3'),
+          downloadAudioBtn,
+          downloadAudioText,
+          'Unduh Audio (MP3)'
+        );
+      });
+
+      // Modal Pengaturan
+      openSettingsBtn.addEventListener('click', () => {
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
+      });
+
+      closeSettingsBtn.addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      });
+
+      saveSettingsBtn.addEventListener('click', () => {
+        const val = customApiInput.value.trim();
+        if (val) {
+          localStorage.setItem('snapsave_custom_api', val);
+          showToast('URL API kustom disimpan.');
+        } else {
+          localStorage.removeItem('snapsave_custom_api');
+          showToast('Menggunakan server default.');
+        }
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      });
+    })();
+  </script>
+</body>
+</html>
